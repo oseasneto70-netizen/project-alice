@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>Project Alice</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080d19;
+  color: #f2f5ff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid #24334d;
+}
+
+.orb {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b9e9ff, #388bff 45%, #172c69);
+  box-shadow: 0 0 25px #318cff88;
+}
+
+header h2 { margin: 0; }
+header small { color: #8eaedb; }
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 25px 18px;
+}
+
+.welcome {
+  text-align: center;
+  padding: 35px 10px;
+}
+
+.welcome .orb {
+  width: 100px;
+  height: 100px;
+  margin: auto;
+  box-shadow: 0 0 45px #318cff99;
+}
+
+.welcome h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.welcome p { color: #a6b5ce; }
+
+#chat {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 180px;
+  padding-bottom: 20px;
+}
+
+.message {
+  padding: 14px 17px;
+  border-radius: 17px;
+  max-width: 85%;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.alice {
+  align-self: flex-start;
+  background: #182944;
+  border: 1px solid #294d78;
+}
+
+.user {
+  align-self: flex-end;
+  background: #2469bb;
+}
+
+.input-area {
+  position: sticky;
+  bottom: 0;
+  background: #080d19;
+  padding: 14px 0 22px;
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  border-radius: 14px;
+  border: 1px solid #344968;
+  background: #121d30;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  border: none;
+  border-radius: 13px;
+  padding: 13px;
+  background: #287bdc;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:active { opacity: .7; }
+
+#voice {
+  background: #1b304e;
+}
+
+footer {
+  text-align: center;
+  color: #617794;
+  font-size: 12px;
+  padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="orb"></div>
+  <div>
+    <h2>Alice</h2>
+    <small>Project Alice · Assistente pessoal</small>
+  </div>
+</header>
+
+<main>
+  <section class="welcome">
+    <div class="orb"></div>
+    <h1>Olá, eu sou a Alice.</h1>
+    <p>Estou aqui. Vamos conversar?</p>
+  </section>
+
+  <section id="chat">
+    <div class="message alice">
+      Olá! Que bom ter você aqui. Ainda estou aprendendo a funcionar, mas podemos começar nossa conversa.
+    </div>
+  </section>
+
+  <div class="input-area">
+    <input id="message" type="text"
+      placeholder="Converse comigo..."
+      autocomplete="off">
+    <button id="voice" onclick="speakLast()">Voz</button>
+    <button onclick="sendMessage()">Enviar</button>
+  </div>
+</main>
+
+<footer>
+  PROJECT ALICE · VERSÃO 0.1
+</footer>
+
+<script>
+let lastReply = "Olá! Que bom conversar com você.";
+
+function addMessage(text, type) {
+  const chat = document.getElementById("chat");
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+function sendMessage() {
+  const input = document.getElementById("message");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+
+  setTimeout(() => {
+    lastReply = reply(text);
+    addMessage(lastReply, "alice");
+  }, 500);
+}
+
+function reply(text) {
+  const t = text.toLowerCase();
+
+  if (t.includes("seu nome"))
+    return "Meu nome é Alice. Sou sua assistente virtual.";
+
+  if (t.includes("olá") || t.includes("oi"))
+    return "Olá! Estava esperando nossa próxima conversa.";
+
+  if (t.includes("como você está"))
+    return "Estou funcionando e pronta para conversar com você.";
+
+  if (t.includes("quem sou eu"))
+    return "Você é a pessoa que está construindo o Project Alice comigo.";
+
+  return "Entendi o que você disse. Ainda estou na minha primeira versão e em breve teremos uma inteligência artificial conectada para conversarmos de verdade.";
+}
+
+function speakLast() {
+  if (!("speechSynthesis" in window)) {
+    alert("A voz não está disponível neste navegador.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(lastReply);
+  speech.lang = "pt-BR";
+  speech.rate = 0.95;
+  speech.pitch = 1.12;
+
+  speechSynthesis.speak(speech);
+}
+
+document.getElementById("message")
+  .addEventListener("keydown", function(event) {
+    if (event.key === "Enter") sendMessage();
+  });
+</script>
+
+</body>
+</html>
